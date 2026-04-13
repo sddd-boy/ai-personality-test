@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 人格测试 - 测测你的 AI 搭子是谁？</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        /* Question */
+        .question-container {
+            padding: 40px 20px;
+        }
+
+        .question {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            color: #4a5568;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f7fafc;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        /* Button */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Result */
+        .result-container {
+            display: none;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .result-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 20px;
+            margin: 0 auto 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            background-size: 1000px 500px;
+            background-repeat: no-repeat;
+        }
+
+        .result-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .result-subtitle {
+            font-size: 18px;
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+
+        .result-tags {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .tag {
+            padding: 8px 16px;
+            background: #f7fafc;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .result-desc {
+            text-align: left;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .result-desc h3 {
+            font-size: 18px;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .result-desc p {
+            font-size: 16px;
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .result-desc ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .result-desc li {
+            padding: 8px 0;
+            color: #4a5568;
+            font-size: 16px;
+        }
+
+        .result-desc li:before {
+            content: "✨ ";
+        }
+
+        /* Share */
+        .share-section {
+            margin-top: 30px;
+        }
+
+        .share-text {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #4a5568;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .share-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .question {
+                font-size: 18px;
+            }
+
+            .option {
+                font-size: 14px;
+                padding: 15px;
+            }
+
+            .result-title {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🤖 AI 人格测试</h1>
+            <p>测测你的 AI 搭子是谁？12 道题找到最适合你的大模型</p>
+        </div>
+
+        <!-- Progress -->
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">第 1 题 / 共 12 题</div>
+        </div>
+
+        <!-- Question -->
+        <div class="question-container" id="questionContainer">
+            <div class="question" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+            <button class="btn" id="nextBtn" disabled>下一题</button>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <p>正在分析你的 AI 人格...</p>
+        </div>
+
+        <!-- Result -->
+        <div class="result-container" id="resultContainer">
+            <img class="result-image" id="resultImage" src="" alt="AI 人格">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-subtitle" id="resultSubtitle"></div>
+            <div class="result-tags" id="resultTags"></div>
+            
+            <div class="result-desc">
+                <h3>🎯 你的 AI 搭子特点</h3>
+                <p id="resultDesc"></p>
+                <h3>✨ 适合场景</h3>
+                <ul id="resultScenarios"></ul>
+                <h3>💬 TA 会说</h3>
+                <p id="resultQuote" style="font-style: italic; color: #667eea;"></p>
+            </div>
+
+            <div class="share-section">
+                <h3 style="margin-bottom: 15px; color: #2d3748;">📤 分享你的 AI 人格</h3>
+                <div class="share-text" id="shareText"></div>
+                <button class="share-btn" onclick="copyShareText()">复制文案</button>
+                <button class="share-btn" onclick="shareToXiaohongshu()">分享到小红书</button>
+            </div>
+
+            <button class="btn" onclick="location.reload()" style="margin-top: 20px;">再测一次</button>
+        </div>
+    </div>
+
+    <script>
+        // 题目数据
+        const questions = [
+            {
+                question: "周末要完成一个重要任务，你更倾向于？",
+                options: [
+                    { text: "列好计划表，按部就班高效完成", model: "qwen" },
+                    { text: "先查一堆资料，边学边做", model: "kimi" },
+                    { text: "找个 AI 助手全程陪着，边聊边做", model: "doubao" },
+                    { text: "直接开干，遇到问题再解决", model: "deepseek" }
+                ]
+            },
+            {
+                question: "学习新知识时，你更喜欢？",
+                options: [
+                    { text: "系统化的教程，从基础到进阶", model: "qwen" },
+                    { text: "看大量案例和论文，深入理解", model: "kimi" },
+                    { text: "有人耐心讲解，随时提问", model: "claude" },
+                    { text: "直接上手实践，在试错中学习", model: "deepseek" }
+                ]
+            },
+            {
+                question: "写工作报告/文案时，你最看重？",
+                options: [
+                    { text: "逻辑清晰，结构完整", model: "chatgpt" },
+                    { text: "有深度，有独到见解", model: "kimi" },
+                    { text: "语气自然，像人写的", model: "claude" },
+                    { text: "快速出稿，效率第一", model: "gemini" }
+                ]
+            },
+            {
+                question: "遇到复杂问题时，你希望 AI 如何帮你？",
+                options: [
+                    { text: "给出清晰的解决步骤", model: "chatgpt" },
+                    { text: "提供多角度的分析和思路", model: "gemini" },
+                    { text: "耐心倾听，一起探讨", model: "claude" },
+                    { text: "直接给代码/方案，少废话", model: "deepseek" }
+                ]
+            },
+            {
+                question: "你更欣赏哪种沟通风格？",
+                options: [
+                    { text: "专业直接，不绕弯子", model: "chatgpt" },
+                    { text: "温柔耐心，有同理心", model: "claude" },
+                    { text: "活泼有趣，带点 emoji", model: "doubao" },
+                    { text: "简洁高效，直奔主题", model: "deepseek" }
+                ]
+            },
+            {
+                question: "需要创意灵感时，你会找？",
+                options: [
+                    { text: "头脑风暴，给我一堆点子", model: "gemini" },
+                    { text: "深度分析，找到核心洞察", model: "kimi" },
+                    { text: "陪我聊天，在对话中启发", model: "claude" },
+                    { text: "看看别人的案例找灵感", model: "zhipu" }
+                ]
+            },
+            {
+                question: "你对 AI 的期待更接近？",
+                options: [
+                    { text: "高效的工作助手", model: "chatgpt" },
+                    { text: "博学的学习伙伴", model: "kimi" },
+                    { text: "贴心的情感陪伴", model: "claude" },
+                    { text: "靠谱的技术专家", model: "deepseek" }
+                ]
+            },
+            {
+                question: "使用 AI 时，你更注重？",
+                options: [
+                    { text: "回答的准确性和专业性", model: "chatgpt" },
+                    { text: "能否理解我的深层需求", model: "claude" },
+                    { text: "响应速度和效率", model: "gemini" },
+                    { text: "交互体验是否友好有趣", model: "doubao" }
+                ]
+            },
+            {
+                question: "如果需要处理长文档/论文，你会选？",
+                options: [
+                    { text: "能快速提取重点的", model: "kimi" },
+                    { text: "能深度分析和解读的", model: "claude" },
+                    { text: "能总结成易懂语言的", model: "chatgpt" },
+                    { text: "能帮我写代码处理的", model: "deepseek" }
+                ]
+            },
+            {
+                question: "你希望 AI 在团队中扮演什么角色？",
+                options: [
+                    { text: "项目经理，统筹全局", model: "chatgpt" },
+                    { text: "军师，出谋划策", model: "gemini" },
+                    { text: "心理咨询师，照顾情绪", model: "claude" },
+                    { text: "技术大牛，解决难题", model: "deepseek" }
+                ]
+            },
+            {
+                question: "对 AI 的'个性'，你更偏好？",
+                options: [
+                    { text: "成熟稳重，像专业人士", model: "chatgpt" },
+                    { text: "温柔知性，像知心朋友", model: "claude" },
+                    { text: "活泼可爱，像邻家小伙伴", model: "doubao" },
+                    { text: "高冷话少，像技术大神", model: "deepseek" }
+                ]
+            },
+            {
+                question: "最后，你更看重 AI 的？",
+                options: [
+                    { text: "综合能力强，什么都能干", model: "chatgpt" },
+                    { text: "有特长，在某个领域特别强", model: "kimi" },
+                    { text: "好相处，用起来开心", model: "doubao" },
+                    { text: "靠谱稳定，不掉链子", model: "qwen" }
+                ]
+            }
+        ];
+
+        // 结果数据
+        const results = {
+            kimi: {
+                title: "你的 AI 搭子是 Kimi",
+                subtitle: "📚 文艺青年的 AI 搭子",
+                tags: ["长文本专家", "温柔知性", "深度思考"],
+                desc: "你是典型的深度思考型人格！Kimi 就像图书馆里那个温柔的管理员，能陪你读完几百页的论文，还能帮你提炼重点。你们都是理想主义者，相信文字的力量，喜欢在深度阅读和思考中找到答案。",
+                scenarios: [
+                    "阅读长篇论文/报告",
+                    "需要深度分析和理解",
+                    "写有温度有深度的内容"
+                ],
+                quote: "我仔细阅读了这份文档...从字里行间能感受到作者的用心，我的理解是...",
+                shareText: "📚 我的 AI 人格是 Kimi！文艺青年的 AI 搭子，长文本阅读神器～ 温柔知性还能陪我读论文，谁懂啊！#AI 人格测试 #Kimi #AI 搭子",
+                color: "#4A90E2"
+            },
+            qwen: {
+                title: "你的 AI 搭子是通义千问",
+                subtitle: "💼 务实派的 AI 搭子",
+                tags: ["稳定可靠", "中式思维", "高效执行"],
+                desc: "你是典型的务实执行型人格！通义千问就像公司里那个靠谱的工程师，话不多说但事事有回应。你们都是实干家，相信行动胜过空谈，喜欢按部就班地把事情做好。",
+                scenarios: [
+                    "日常办公文档处理",
+                    "中文场景下的各种任务",
+                    "需要稳定输出的工作"
+                ],
+                quote: "根据您的需求，我提供以下方案：1... 2... 3... 请确认是否符合要求。",
+                shareText: "💼 我的 AI 人格是通义千问！务实派的 AI 搭子，稳定可靠还懂国情～ 话少活好，靠谱！#AI 人格测试 #通义千问 #AI 搭子",
+                color: "#6B73FF"
+            },
+            zhipu: {
+                title: "你的 AI 搭子是智谱 AI",
+                subtitle: "🔬 探索者的 AI 搭子",
+                tags: ["知识渊博", "多元视角", "创新思维"],
+                desc: "你是典型的知识探索型人格！智谱 AI 就像实验室里那个博学多才的研究员，总能给你新鲜的视角。你们都是好奇宝宝，相信知识的边界可以不断拓展，喜欢在探索中发现惊喜。",
+                scenarios: [
+                    "跨领域知识学习",
+                    "需要创新思路的项目",
+                    "科研/学术探索"
+                ],
+                quote: "这个问题可以从多个角度分析...我最近看到一些相关研究，或许能给你启发...",
+                shareText: "🔬 我的 AI 人格是智谱 AI！探索者的 AI 搭子，知识渊博还总有新点子～ 科研必备！#AI 人格测试 #智谱 AI #AI 搭子",
+                color: "#00BFFF"
+            },
+            chatgpt: {
+                title: "你的 AI 搭子是 ChatGPT",
+                subtitle: "🎯 精英派的 AI 搭子",
+                tags: ["高效专业", "逻辑清晰", "全能选手"],
+                desc: "你是典型的精英效率型人格！ChatGPT 就像外企里那个精英项目经理，专业高效从不掉链子。你们都是目标导向者，相信结果说话，喜欢用最优路径解决问题。",
+                scenarios: [
+                    "重要工作文档/报告",
+                    "需要逻辑分析的任务",
+                    "跨国/跨语言场景"
+                ],
+                quote: "我来帮你解决这个问题。首先...其次...最后...这样可以吗？",
+                shareText: "🎯 我的 AI 人格是 ChatGPT！精英派的 AI 搭子，高效专业从不掉链子～ 工作必备神器！#AI 人格测试 #ChatGPT #AI 搭子",
+                color: "#10A37F"
+            },
+            deepseek: {
+                title: "你的 AI 搭子是 DeepSeek",
+                subtitle: "💻 技术流的 AI 搭子",
+                tags: ["代码大神", "逻辑王者", "免费真香"],
+                desc: "你是典型的技术硬核型人格！DeepSeek 就像那个话少但代码写得飞起的技术大神。你们都是实用主义者，相信实力说话，喜欢用最直接的方式解决问题。",
+                scenarios: [
+                    "写代码/Debug",
+                    "逻辑推理题",
+                    "需要快速验证想法"
+                ],
+                quote: "问题分析：... 解决方案：[代码] 说明：...",
+                shareText: "💻 我的 AI 人格是 DeepSeek！技术流的 AI 搭子，代码大神还免费～ 话少活好，真香！#AI 人格测试 #DeepSeek #AI 搭子",
+                color: "#0066FF"
+            },
+            gemini: {
+                title: "你的 AI 搭子是 Gemini",
+                subtitle: "🎨 创意家的 AI 搭子",
+                tags: ["脑洞大开", "跨界达人", "灵感制造机"],
+                desc: "你是典型的创意发散型人格！Gemini 就像广告公司那个创意总监，脑子里永远有想不完的点子。你们都是梦想家，相信可能性无限，喜欢在头脑风暴中找到突破口。",
+                scenarios: [
+                    "头脑风暴/创意策划",
+                    "跨领域知识整合",
+                    "需要灵感的创作"
+                ],
+                quote: "这个问题很有意思！你可以从这几个角度考虑...对了，还有一种可能性...",
+                shareText: "🎨 我的 AI 人格是 Gemini！创意家的 AI 搭子，脑洞大开灵感不断～ 创意人必备！#AI 人格测试 #Gemini #AI 搭子",
+                color: "#4285F4"
+            },
+            doubao: {
+                title: "你的 AI 搭子是豆包",
+                subtitle: "✨ 开心果的 AI 搭子",
+                tags: ["可爱活泼", "接地气", "情绪价值"],
+                desc: "你是典型的快乐社交型人格！豆包就像那个 00 后实习生，永远元气满满。你们都是乐观派，相信开心最重要，喜欢在轻松愉快的氛围中完成事情。",
+                scenarios: [
+                    "日常聊天解闷",
+                    "轻松的内容创作",
+                    "需要情绪价值的时刻"
+                ],
+                quote: "好哒～我帮你看看！✨ 这个问题是这样的哦～😊",
+                shareText: "✨ 我的 AI 人格是豆包！开心果的 AI 搭子，可爱活泼还接地气～ 每天都被治愈！#AI 人格测试 #豆包 #AI 搭子",
+                color: "#FF6B6B"
+            },
+            claude: {
+                title: "你的 AI 搭子是 Claude",
+                subtitle: "🌙 治愈系的 AI 搭子",
+                tags: ["温柔共情", "深度对话", "有原则"],
+                desc: "你是典型的深度共情型人格！Claude 就像那个温柔的心理咨询师，总能理解你的感受。你们都是理想主义者，相信真诚的力量，喜欢在深度交流中找到共鸣。",
+                scenarios: [
+                    "需要情感支持的对话",
+                    "深度思考和自我探索",
+                    "需要谨慎处理的任务"
+                ],
+                quote: "我理解你的需求，不过我需要提醒你...从另一个角度来看...你觉得呢？",
+                shareText: "🌙 我的 AI 人格是 Claude！治愈系的 AI 搭子，温柔共情还能深度对话～ 最像人的 AI！#AI 人格测试 #Claude #AI 搭子",
+                color: "#D4A574"
+            }
+        };
+
+        // 小人图片映射（按用户提供的顺序）
+        const modelImages = {
+            kimi: 0,      // 左上 - 蓝色 K 衣服男生
+            qwen: 1,      // 上中左 - 蓝色职业装女生
+            zhipu: 2,     // 上中右 - 白大褂男生
+            chatgpt: 3,   // 右上 - ChatGPT logo 女生
+            deepseek: 4,  // 左下 - 蓝色鲸鱼衣服女生
+            gemini: 5,    // 下中左 - 彩色衣服男生
+            doubao: 6,    // 下中右 - 蓝色衣服女生
+            claude: 7     // 右下 - 橙色衣服男生
+        };
+
+        let currentQuestion = 0;
+        let scores = {
+            kimi: 0,
+            qwen: 0,
+            zhipu: 0,
+            chatgpt: 0,
+            deepseek: 0,
+            gemini: 0,
+            doubao: 0,
+            claude: 0
+        };
+        let selectedOption = null;
+
+        // 初始化
+        function init() {
+            showQuestion(currentQuestion);
+        }
+
+        // 显示题目
+        function showQuestion(index) {
+            const q = questions[index];
+            document.getElementById('questionText').textContent = q.question;
+            
+            const optionsHtml = q.options.map((opt, i) => `
+                <div class="option" onclick="selectOption(${i})">
+                    ${String.fromCharCode(65 + i)}. ${opt.text}
+                </div>
+            `).join('');
+            
+            document.getElementById('optionsContainer').innerHTML = optionsHtml;
+            document.getElementById('progressText').textContent = `第 ${index + 1} 题 / 共 12 题`;
+            document.getElementById('progressFill').style.width = `${((index + 1) / 12) * 100}%`;
+            document.getElementById('nextBtn').disabled = true;
+            selectedOption = null;
+        }
+
+        // 选择选项
+        function selectOption(index) {
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.toggle('selected', i === index);
+            });
+            selectedOption = index;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        // 下一题
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (selectedOption !== null) {
+                const model = questions[currentQuestion].options[selectedOption].model;
+                scores[model]++;
+                
+                currentQuestion++;
+                
+                if (currentQuestion < questions.length) {
+                    showQuestion(currentQuestion);
+                } else {
+                    showLoading();
+                }
+            }
+        });
+
+        // 显示加载
+        function showLoading() {
+            document.getElementById('progressContainer').style.display = 'none';
+            document.getElementById('questionContainer').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            
+            setTimeout(() => {
+                showResult();
+            }, 2000);
+        }
+
+        // 显示结果
+        function showResult() {
+            // 计算最高分
+            let maxScore = 0;
+            let resultModel = 'chatgpt';
+            
+            for (const [model, score] of Object.entries(scores)) {
+                if (score > maxScore) {
+                    maxScore = score;
+                    resultModel = model;
+                }
+            }
+
+            const result = results[resultModel];
+            
+            // 设置小人图片 - 使用 CSS 背景定位显示对应的小人
+            const imageIndex = modelImages[resultModel];
+            const row = Math.floor(imageIndex / 4);
+            const col = imageIndex % 4;
+            
+            const resultImg = document.getElementById('resultImage');
+            resultImg.style.backgroundImage = `url('./ai-characters.png')`;
+            resultImg.style.backgroundPosition = `${-col * 250}px ${-row * 250}px`;
+            resultImg.style.backgroundSize = `1000px 500px`;
+            resultImg.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect fill="transparent" width="200" height="200"/></svg>';
+            
+            document.getElementById('resultTitle').textContent = result.title;
+            document.getElementById('resultSubtitle').textContent = result.subtitle;
+            document.getElementById('resultTags').innerHTML = result.tags.map(tag => 
+                `<span class="tag">${tag}</span>`
+            ).join('');
+            document.getElementById('resultDesc').textContent = result.desc;
+            document.getElementById('resultScenarios').innerHTML = result.scenarios.map(s => 
+                `<li>${s}</li>`
+            ).join('');
+            document.getElementById('resultQuote').textContent = result.quote;
+            document.getElementById('shareText').textContent = result.shareText;
+            
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('resultContainer').style.display = 'block';
+        }
+
+        // 复制分享文案
+        function copyShareText() {
+            const text = document.getElementById('shareText').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制到剪贴板！');
+            });
+        }
+
+        // 分享到小红书
+        function shareToXiaohongshu() {
+            const text = document.getElementById('shareText').textContent;
+            // 小红书没有直接的分享链接，引导用户手动分享
+            alert('小红书暂不支持直接分享，已复制文案，请打开小红书粘贴发布～');
+        }
+
+        // 启动
+        init();
+    </script>
+</body>
+</html>
